@@ -1,0 +1,17 @@
+# Copy to /etc/systemd/system/openocd-cc26x2.service
+# Replace "malinda" below with your Raspberry Pi username if different.
+[Unit]
+Description=OpenOCD JTAG/GDB Server for TI CC26x2R1 (Pi 5 linuxgpiod)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=malinda
+Group=gpio
+ExecStart=/usr/bin/openocd -f /home/malinda/openocd-cc26x2.cfg
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

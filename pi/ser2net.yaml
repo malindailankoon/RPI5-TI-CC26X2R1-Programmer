@@ -1,0 +1,10 @@
+%YAML 1.1
+---
+# Copy to /etc/ser2net.yaml (back up existing file first)
+# Raw 8-bit transparent TCP-to-UART bridge (no Telnet escaping or newline translation)
+connection: &cc26x2_uart
+  accepter: tcp,4000
+  enable: on
+  options:
+    kickolduser: true
+  connector: serialdev,/dev/ttyAMA0,115200n81,local

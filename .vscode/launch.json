@@ -1,0 +1,36 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "CC26x2R1 Flash & Debug (Pi 5 OpenOCD)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "external",
+      "gdbTarget": "malindapi.local:3333",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/Debug/your_firmware.out",
+      "device": "CC2642R1F",
+      "runToEntryPoint": "main",
+      "overrideLaunchCommands": [
+        "monitor jtag arp_init",
+        "monitor cc26x2.cpu arp_examine",
+        "monitor reset halt",
+        "load",
+        "monitor reset halt"
+      ],
+      "overrideRestartCommands": [
+        "monitor reset halt"
+      ]
+    },
+    {
+      "name": "CC26x2R1 Attach Only (No Flash)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "servertype": "external",
+      "gdbTarget": "malindapi.local:3333",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/Debug/your_firmware.out",
+      "device": "CC2642R1F"
+    }
+  ]
+}
