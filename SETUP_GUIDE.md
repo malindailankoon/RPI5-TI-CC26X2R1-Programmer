@@ -299,6 +299,38 @@ Both should return `TcpTestSucceeded : True`.
 1. **Test Flashing & Debugging:** Import TI SDK's **`empty`** (NoRTOS, TICLANG) example in CCS, build `Debug\empty.out`, flash with `windows\flash.cmd .\Debug\empty.out` (watch the LED blink), then copy [windows/launch.json.template](windows/launch.json.template) to `.vscode\launch.json`, set `"executable"` to `${workspaceFolder}/Debug/empty.out`, and press **F5** in VS Code to verify breakpoints and stepping.
 2. **Test 115200 Binary UART:** Import and build TI SDK's **`uart2echo`** (NoRTOS, TICLANG) example, flash `Debug\uart2echo.out` with `windows\flash.cmd`, and run `python windows\uart_example.py`. You should see `EXACT BINARY MATCH: True` for `00 01 0a 0d 55 aa fe ff`.
 
+### 5.6 (Optional): Direct Laptop ↔ Pi 5 Ethernet Cable (Recommended for Office / Lab)
+
+Corporate or campus Wi-Fi networks often block mDNS (`.local`), use client isolation, or require captive portals. Using a standard Ethernet cable directly between your Windows laptop and the Pi 5 on a dedicated private `/24` subnet with **no default gateway** (`10.99.99.1` ↔ `10.99.99.2`):
+- Works anywhere (even completely offline) and connects in `< 1 s`.
+- Keeps your laptop's Wi-Fi internet connection undisturbed (no default gateway on Ethernet).
+- Avoids Windows `169.254.x.x` link-local metric conflicts with virtual adapters such as VMware `VMnet1` / `VMnet8`.
+
+1. **Check the Pi's existing `eth0` NetworkManager profile** (on Raspberry Pi OS Trixie this is `netplan-eth0`):
+   ```powershell
+   ssh malinda@malindapi.local "nmcli con show"
+   ```
+
+2. **Add the `eth0-direct` fallback profile on the Pi 5** (keeps normal router DHCP at priority `10` for 5 seconds, then falls back to `10.99.99.2/24` when plugged directly into a laptop):
+   ```powershell
+   ssh -t malinda@malindapi.local "sudo nmcli con modify netplan-eth0 ipv4.dhcp-timeout 5 ipv4.may-fail no connection.autoconnect-retries 1 connection.autoconnect-priority 10 && sudo nmcli con add type ethernet ifname eth0 con-name eth0-direct ipv4.method manual ipv4.addresses 10.99.99.2/24 ipv4.never-default yes connection.autoconnect yes connection.autoconnect-priority 0 && nmcli -f NAME,TYPE,AUTOCONNECT-PRIORITY,DEVICE con show"
+   ```
+
+3. **Set Windows `Ethernet` to `10.99.99.1 / 255.255.255.0` (leave Gateway and DNS blank):**
+   - **Option A (Windows Settings GUI):** **Settings → Network & internet → Ethernet → IP assignment → Edit → Manual → IPv4 On** → IP address `10.99.99.1`, Subnet mask `255.255.255.0`, Gateway *(blank)*, DNS *(blank)* → **Save**.
+   - **Option B (Administrator PowerShell):**
+     ```powershell
+     New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 10.99.99.1 -PrefixLength 24
+     ```
+   *(If you later need your laptop's Ethernet port back on standard DHCP, switch IP assignment back to **Automatic (DHCP)** in Settings or run `Set-NetIPInterface -InterfaceAlias "Ethernet" -Dhcp Enabled` as Administrator.)*
+
+4. **Plug the Ethernet cable directly between your laptop and the Pi 5 and verify:**
+   ```powershell
+   ssh malinda@10.99.99.2 "echo DIRECT_ETH_OK"
+   Test-NetConnection 10.99.99.2 -Port 3333; Test-NetConnection 10.99.99.2 -Port 4000
+   ```
+   Type `yes` once to trust `10.99.99.2`'s host key, and confirm `DIRECT_ETH_OK` and `TcpTestSucceeded : True` on both ports.
+
 ---
 
 ## 6. Safe Shutdown & Persistence

@@ -111,7 +111,22 @@ Full runnable examples are in [windows/uart_example.py](windows/uart_example.py)
 
 ---
 
-## 7. Quick Maintenance & Troubleshooting
+## 7. Direct Ethernet (`10.99.99.2`) vs. Home Wi-Fi (`malindapi.local`)
+
+If you configured the optional direct Laptop ↔ Pi 5 Ethernet cable in [SETUP_GUIDE.md](SETUP_GUIDE.md) (Section 5.6), swap `malindapi.local` for `10.99.99.2` whenever working over the direct cable at an office, lab, or offline bench:
+
+| Operation | Home Wi-Fi / Router LAN | Direct Laptop ↔ Pi 5 Ethernet |
+| :--- | :--- | :--- |
+| **Flash (`flash.cmd`)** | `flash.cmd .\Debug\app.out` | `flash.cmd .\Debug\app.out -PiHost malinda@10.99.99.2` |
+| **VS Code `launch.json`** | `"gdbTarget": "malindapi.local:3333"` | `"gdbTarget": "10.99.99.2:3333"` |
+| **Python / MATLAB UART** | `malindapi.local:4000` | `10.99.99.2:4000` |
+| **Clean Pi Shutdown** | `ssh malinda@malindapi.local "sudo poweroff"` | `ssh malinda@10.99.99.2 "sudo poweroff"` |
+
+*(Tip: If you always use the direct Ethernet cable, you can change the default `$PiHost` in [windows/_flash.ps1](windows/_flash.ps1) to `"malinda@10.99.99.2"` so `-PiHost` is never needed.)*
+
+---
+
+## 8. Quick Maintenance & Troubleshooting
 
 ### Useful One-Liners (from Windows PowerShell)
 
